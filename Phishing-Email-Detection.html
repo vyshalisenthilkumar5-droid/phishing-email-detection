@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phishing Email Detection Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#172033;padding:18px}
+.wrap{max-width:760px;margin:auto}.card{background:white;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 5px 20px #17203312}
+h1{font-size:25px;margin:4px 0 8px;color:#183b70}p{line-height:1.5;color:#526078}
+textarea{width:100%;min-height:160px;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font:15px Arial;resize:vertical}
+button{background:#2457a7;color:white;border:0;padding:13px 18px;border-radius:10px;font-weight:bold;font-size:15px;margin-top:12px;width:100%}
+.result{display:none;padding:15px;border-radius:10px;margin-top:15px;font-weight:bold}
+.phish{background:#fff0f0;color:#b42318}.safe{background:#eaf8ef;color:#18743b}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.metric{background:#f3f6fb;padding:14px;border-radius:10px;text-align:center}
+.metric strong{display:block;font-size:24px;color:#183b70}
+table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:10px;border:1px solid #dbe2ec;text-align:center}
+small{color:#68758a}.note{font-size:13px;background:#fff8e6;padding:12px;border-radius:9px;color:#725314}
+</style>
+</head>
+<body><main class="wrap">
+<div class="card">
+<h1>Phishing Email Detection</h1>
+<p>Educational demo: paste an email message below and check for common suspicious signs.</p>
+<textarea id="email" placeholder="Paste email subject and message here..."></textarea>
+<button onclick="analyze()">Analyze Email</button>
+<div id="result" class="result"></div>
+<div id="details"></div>
+</div>
+<div class="card">
+<h2>Demo Model Evaluation</h2>
+<p>Illustrative example metrics for a small demonstration dataset. These are not measured results from a trained Scikit-learn model.</p>
+<div class="grid">
+<div class="metric"><strong>90%</strong><small>Example accuracy</small></div>
+<div class="metric"><strong>10</strong><small>Example test emails</small></div>
+</div>
+<table><tr><th>Confusion matrix</th><th>Predicted Safe</th><th>Predicted Phishing</th></tr>
+<tr><th>Actual Safe</th><td>5</td><td>0</td></tr><tr><th>Actual Phishing</th><td>1</td><td>4</td></tr></table>
+</div>
+<div class="card note"><b>Important limitation:</b> This is a simple rule-based browser demo, not a machine-learning model. It does not use Scikit-learn, train on a dataset, or verify links. Results can be wrong. Do not click suspicious links or enter passwords based on this demo.</div>
+</main>
+<script>
+function analyze(){
+ const text=document.getElementById('email').value.trim();
+ const result=document.getElementById('result'),details=document.getElementById('details');
+ if(!text){result.style.display='block';result.className='result phish';result.textContent='Please paste an email message first.';details.innerHTML='';return;}
+ const patterns=[
+  ['Urgent or threatening language',/urgent|immediately|within 24 hours|suspended|will be closed|act now/i],
+  ['Requests sensitive information',/password|verify your account|bank details|credit card|otp|one.time password/i],
+  ['Prize or reward claims',/you have won|winner|claim your prize|free gift|lottery/i],
+  ['Suspicious action prompts',/click here|login now|confirm your account|update your payment/i]
+ ];
+ const hits=patterns.filter(p=>p[1].test(text)).map(p=>p[0]);
+ const urls=(text.match(/https?:\/\/[^\s]+|www\.[^\s]+/gi)||[]);
+ const suspicious=hits.length>=1||urls.length>=2;
+ result.style.display='block';result.className='result '+(suspicious?'phish':'safe');
+ result.textContent=suspicious?'⚠ Potentially suspicious email — review carefully':'✓ No obvious warning signs found';
+ details.innerHTML='<p><b>Checks found:</b> '+(hits.length?hits.join(', '):'No matching warning phrases')+'</p><p><b>URLs detected:</b> '+urls.length+'</p><small>Rule-based result only. A message marked safe can still be phishing.</small>';
+}
+</script></body></html>
